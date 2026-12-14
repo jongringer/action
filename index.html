@@ -411,7 +411,7 @@
     s.push(`<polyline points="${cp}" fill="none" stroke="#3E7CB1" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`);
 
     const lp = pts.filter(p => p.loan != null).map(p => `${X(p.mi).toFixed(1)},${R(p.loan).toFixed(1)}`).join(' ');
-    s.push(`<polyline points="${lp}" fill="none" stroke="#FFD400" stroke-width="1.4" stroke-linecap="round"/>`);
+    s.push(`<polyline points="${lp}" fill="none" stroke="#FFD400" stroke-width="0.9" stroke-linecap="round"/>`);
 
     const bp = []; let prevB = null;
     pts.forEach(p => {
@@ -421,7 +421,7 @@
       bp.push(`${x.toFixed(1)},${y.toFixed(1)}`);
       prevB = p.base;
     });
-    s.push(`<polyline points="${bp.join(' ')}" fill="none" stroke="#E53935" stroke-width="0.9" stroke-dasharray="4 3" stroke-linejoin="round"/>`);
+    s.push(`<polyline points="${bp.join(' ')}" fill="none" stroke="#E53935" stroke-width="0.9" stroke-linejoin="round"/>`);
 
     APC_STARS.forEach(st => {
       const sx = X(miOf(st.y, st.m));
