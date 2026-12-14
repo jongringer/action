@@ -399,15 +399,15 @@
 
     if (avgAll != null) {
       const ay = Y(avgAll);
-      s.push(`<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${padL+pw}" y2="${ay.toFixed(1)}" stroke="#5F7A96" stroke-width="1.1" stroke-dasharray="5 4" opacity="0.85"/>`);
+      s.push(`<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${padL+pw}" y2="${ay.toFixed(1)}" stroke="#8FB3D9" stroke-width="0.8" stroke-dasharray="5 4" opacity="0.85"/>`);
       s.push(`<rect x="${(padL+pw-92).toFixed(1)}" y="${padT+2}" width="88" height="15" rx="7.5" fill="#fff" opacity="0.92" stroke="#5F7A96" stroke-width="0.8"/><text x="${(padL+pw-48).toFixed(1)}" y="${padT+12.5}" text-anchor="middle" font-size="8.2" font-weight="800" fill="#4E6B86">장기 평균 ${aptNum(avgAll)}건</text>`);
     }
 
     const cp = pts.map(p => `${X(p.mi).toFixed(1)},${Y(p.count).toFixed(1)}`).join(' ');
-    s.push(`<polyline points="${cp}" fill="none" stroke="#1B365D" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`);
+    s.push(`<polyline points="${cp}" fill="none" stroke="#3E7CB1" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`);
 
     const lp = pts.filter(p => p.loan != null).map(p => `${X(p.mi).toFixed(1)},${R(p.loan).toFixed(1)}`).join(' ');
-    s.push(`<polyline points="${lp}" fill="none" stroke="#C9A227" stroke-width="1.9" stroke-dasharray="0.5 4.2" stroke-linecap="round"/>`);
+    s.push(`<polyline points="${lp}" fill="none" stroke="#E3B341" stroke-width="1.2" stroke-dasharray="0.5 4.2" stroke-linecap="round"/>`);
 
     const bp = []; let prevB = null;
     pts.forEach(p => {
