@@ -1,0 +1,42 @@
+name: Update Apartment Auction Stats
+
+on:
+  schedule:
+    # 매일 새벽 05:30 KST (UTC 20:30)
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-auction:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies & Chromium
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+
+      - name: Fetch AUCT & update data
+        run: python scripts/update_auction.py
+
+      - name: Commit & push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/auction_data.json data/auction_monthly.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update apartment auction stats ($(TZ=Asia/Seoul date +%Y-%m-%d))"
+            git push
+          fi
