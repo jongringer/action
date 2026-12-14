@@ -71,8 +71,8 @@
   .apc-kpi span{display:block;font-size:9.5px;font-weight:800;color:#9A917F;letter-spacing:-0.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .apc-kpi b{display:block;margin-top:1px;font-size:17px;font-weight:900;letter-spacing:-0.8px;color:#1B365D;font-variant-numeric:tabular-nums;white-space:nowrap}
   .apc-kpi b em{font-style:normal;font-size:10.5px;font-weight:800;color:#8C8371;margin-left:1px}
-  .apc-kpi.c-base b{color:#A61B1B}
-  .apc-kpi.c-loan b{color:#A8801F}
+  .apc-kpi.c-base b{color:#E53935}
+  .apc-kpi.c-loan b{color:#FFD400}
   .apc-kpi.c-wk b{font-size:13.5px;letter-spacing:-0.3px;color:#5A5343}
   .apc-kpi b i{font-style:normal;font-size:10px;font-weight:900;margin-left:2px}
   .apc-kpi b i.up{color:#C0553C}
@@ -333,12 +333,12 @@
     const rate = n => n == null ? '—' : (Math.round(n * 100) / 100).toFixed(2) + '<em>%</em>';
     box.innerHTML =
       '<div class="apc-kpi"><span>경매건수 평균' + (mLabel ? ' · ' + esc(mLabel) : '') + '</span><b>' + cnt(monthAvg) + '</b></div>' +
-      '<div class="apc-kpi c-loan"><span>예상대출금리</span><b>' + rate(loan) + '</b></div>' +
-      '<div class="apc-kpi c-base"><span>기준금리</span><b>' + rate(base) + '</b></div>' +
       '<div class="apc-kpi c-wk"><span>장기 평균(2006~)</span><b>' +
         (avgAll != null ? aptNum(avgAll) + '건' : '—') +
         (diff != null && diff !== 0 ? ' <i class="' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲' : '▼') + aptNum(Math.abs(diff)) + '</i>' : '') +
-      '</b></div>';
+      '</b></div>' +
+      '<div class="apc-kpi c-loan"><span>예상대출금리</span><b>' + rate(loan) + '</b></div>' +
+      '<div class="apc-kpi c-base"><span>기준금리</span><b>' + rate(base) + '</b></div>';
   }
 
   function apcRender() {
