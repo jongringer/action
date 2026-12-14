@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏢 수도권 아파트 경매 데이터 허브 · jongringer/action</title>
+<style>
+  :root {
+    --bg: #F7F7F4;
+    --card: #FFFFFF;
+    --navy: #1B365D;
+    --gold: #B8860B;
+    --muted: #6E6A61;
+    --line: #E6E2D8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--bg);
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .head { margin-bottom: 18px; }
+  .head h1 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
+  .head p { margin: 0; font-size: 14px; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(27, 54, 93, 0.04);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .kpi {
+    background: #FAF8F3;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); }
+  .kpi strong { display: block; font-size: 20px; color: var(--navy); margin-top: 2px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--navy);
+    color: var(--navy);
+    background: #fff;
+  }
+  a.btn.primary { background: var(--navy); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th { background: var(--navy); color: #fff; padding: 9px 10px; text-align: right; font-weight: 600; }
+  th:first-child { text-align: left; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  td:first-child { text-align: left; font-weight: 600; color: var(--navy); }
+  tr:nth-child(even) td { background: #FAF8F3; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>🏢 수도권 아파트 경매 데이터 허브</h1>
+    <p>AUCT 기준 · 2006.01 ~ 현재 월별 평균 &amp; 금리 데이터 (피클비서실 연동)</p>
+  </div>
+
+  <div class="card">
+    <div style="font-size:14px;color:var(--muted);" id="asOf">데이터 불러오는 중...</div>
+    <div class="kpi-grid">
+      <div class="kpi"><span>수도권 진행 합계</span><strong id="kTotal">—</strong></div>
+      <div class="kpi"><span>당월 평균</span><strong id="kAvg">—</strong></div>
+      <div class="kpi"><span>예상 대출금리</span><strong id="kLoan">—</strong></div>
+      <div class="kpi"><span>한국은행 기준금리</span><strong id="kBase">—</strong></div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="https://jongringer.github.io/assist/">🏠 피클비서실 열기</a>
+      <a class="btn" href="data/auction_monthly.csv" download>📥 엑셀 CSV 다운로드</a>
+      <a class="btn" href="data/auction_data.json" target="_blank">📄 JSON 데이터</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong style="color:var(--navy);font-size:16px;">📊 최근 12개월 추이</strong>
+    <table>
+      <thead>
+        <tr><th>날짜</th><th>경매건수(평균)</th><th>대출금리</th><th>기준금리</th></tr>
+      </thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+fetch('data/auction_data.json?t=' + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    const num = n => Number(n).toLocaleString('ko-KR');
+    document.getElementById('asOf').textContent =
+      `${d.updatedAt || ''} 기준 · 서울 ${num(d.seoul)} · 경기 ${num(d.gyeonggi)} · 인천 ${num(d.incheon)}`;
+    document.getElementById('kTotal').textContent = num(d.total) + '건';
+    const mh = d.monthlyHistory || {};
+    const counts = mh.counts || [];
+    const bases = mh.baseRates || [];
+    const loans = mh.loanRates || [];
+    const lastIdx = counts.length - 1;
+    document.getElementById('kAvg').textContent = lastIdx >= 0 ? num(counts[lastIdx]) + '건' : '—';
+    document.getElementById('kLoan').textContent = (d.loanRate || loans[lastIdx] || 0).toFixed(2) + '%';
+    document.getElementById('kBase').textContent = (d.baseRate || bases[lastIdx] || 0).toFixed(2) + '%';
+
+    const [sy, sm] = (mh.from || '2006-01').split('-').map(Number);
+    const rows = [];
+    for (let i = lastIdx; i >= Math.max(0, lastIdx - 11); i--) {
+      const mTotal = (sy * 12 + (sm - 1)) + i;
+      const ym = `${Math.floor(mTotal / 12)}.${String((mTotal % 12) + 1).padStart(2, '0')}`;
+      rows.push(`<tr><td>${ym}</td><td>${num(counts[i])}</td><td>${Number(loans[i]).toFixed(2)}%</td><td>${Number(bases[i]).toFixed(2)}%</td></tr>`);
+    }
+    document.getElementById('tblBody').innerHTML = rows.join('');
+  })
+  .catch(() => {
+    document.getElementById('asOf').textContent = '데이터를 불러오지 못했습니다.';
+  });
+</script>
+</body>
+</html>
