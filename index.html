@@ -3,136 +3,559 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🏢 수도권 아파트 경매 데이터 허브 · jongringer/action</title>
+<title>🏢 수도권 아파트 경매 통계 · 피클비서실</title>
 <style>
-  :root {
-    --bg: #F7F7F4;
-    --card: #FFFFFF;
-    --navy: #1B365D;
-    --gold: #B8860B;
-    --muted: #6E6A61;
-    --line: #E6E2D8;
+  :root{
+    --bg:#F7F3E9;
+    --ink:#3B362D;
+    --muted:#8C8371;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 24px 16px 48px;
-    background: var(--bg);
-    color: #222;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    line-height: 1.55;
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:16px 14px 44px;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
-  .wrap { max-width: 680px; margin: 0 auto; }
-  .head { margin-bottom: 18px; }
-  .head h1 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
-  .head p { margin: 0; font-size: 14px; color: var(--muted); }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(27, 54, 93, 0.04);
+  .wrap{max-width:520px;margin:0 auto}
+
+  .auc-head{margin:2px 2px 10px}
+  .auc-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-0.7px;color:#3B362D}
+  .auc-head p{margin:5px 0 0;font-size:12px;line-height:1.55;color:#958C79;word-break:keep-all}
+
+  .apt-auction{
+    display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:18px;
+    background:#FFFDF7;text-decoration:none;color:inherit;
+    border:1px solid #EFE1C6;box-shadow:0 8px 20px rgba(183,167,135,.14);
+    -webkit-tap-highlight-color:transparent;transition:transform .12s ease;
   }
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 12px;
+  .apt-auction:active{transform:scale(.985)}
+  .apa-ic{
+    width:38px;height:38px;flex:none;border-radius:13px;background:#1B365D;color:#FFE8B0;
+    display:grid;place-items:center;font-size:18px;
   }
-  .kpi {
-    background: #FAF8F3;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 12px 14px;
+  .apa-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+  .apa-t{font-size:11.5px;font-weight:800;letter-spacing:-0.3px;color:#8A7A56}
+  .apa-total{font-size:22px;font-weight:900;letter-spacing:-1px;line-height:1.15;color:#1B365D;font-variant-numeric:tabular-nums}
+  .apa-s{font-size:11px;font-weight:700;color:#8C8371;letter-spacing:-0.2px;font-variant-numeric:tabular-nums;word-break:keep-all}
+  .apa-go{flex:none;font-size:10.5px;font-weight:900;color:#8A6A22;white-space:nowrap;align-self:flex-start;margin-top:2px}
+
+  .auc-tools{display:grid;grid-template-columns:1fr 1.3fr;gap:7px;margin:10px 0 2px}
+  .auc-tool{
+    height:46px;border-radius:13px;border:1px solid #E1D4B6;background:#FFFDF8;
+    color:#8A6A22;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;
+    letter-spacing:-0.3px;-webkit-tap-highlight-color:transparent;
   }
-  .kpi span { display: block; font-size: 12px; color: var(--muted); }
-  .kpi strong { display: block; font-size: 20px; color: var(--navy); margin-top: 2px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  a.btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    border: 1px solid var(--navy);
-    color: var(--navy);
-    background: #fff;
+  .auc-tool.main{background:#1B365D;border-color:#16304F;color:#FFF8E6}
+  .auc-tool:active{transform:scale(.985)}
+
+  .apt-chart{
+    margin:10px 0 2px;background:#FAF7EE;border:1px solid #EFE4CC;border-radius:18px;
+    padding:11px 10px 9px;box-shadow:0 8px 20px rgba(183,167,135,.12);overflow:hidden;
   }
-  a.btn.primary { background: var(--navy); color: #fff; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
-  th { background: var(--navy); color: #fff; padding: 9px 10px; text-align: right; font-weight: 600; }
-  th:first-child { text-align: left; }
-  td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; }
-  td:first-child { text-align: left; font-weight: 600; color: var(--navy); }
-  tr:nth-child(even) td { background: #FAF8F3; }
+  .apc-head{display:flex;align-items:flex-start;gap:8px;padding:1px 3px 7px}
+  .apc-title{min-width:0;flex:1}
+  .apc-title b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-0.4px;color:#1B365D;word-break:keep-all}
+  .apc-title span{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:#9A917F}
+  .apc-btns{display:flex;gap:6px;flex:none}
+  .apc-zoom{
+    flex:none;height:27px;padding:0 10px;border-radius:999px;border:1px solid #E3D5B4;
+    background:#FFFDF8;color:#8A6A22;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer;
+  }
+  .apc-zoom:active{background:#F6EBD6}
+
+  .apc-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:2px 0 8px}
+  .apc-kpi{background:#FFFDF8;border:1px solid #EFE6D3;border-radius:12px;padding:7px 9px 8px;min-width:0}
+  .apc-kpi span{display:block;font-size:9.5px;font-weight:800;color:#9A917F;letter-spacing:-0.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apc-kpi b{display:block;margin-top:1px;font-size:17px;font-weight:900;letter-spacing:-0.8px;color:#1B365D;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .apc-kpi b em{font-style:normal;font-size:10.5px;font-weight:800;color:#8C8371;margin-left:1px}
+  .apc-kpi.c-base b{color:#A61B1B}
+  .apc-kpi.c-loan b{color:#A8801F}
+  .apc-kpi.c-wk b{font-size:13.5px;letter-spacing:-0.3px;color:#5A5343}
+  .apc-kpi b i{font-style:normal;font-size:10px;font-weight:900;margin-left:2px}
+  .apc-kpi b i.up{color:#C0553C}
+  .apc-kpi b i.down{color:#3A6BA8}
+
+  .apc-body{position:relative}
+  .apc-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:12px}
+  .apc-canvas{min-width:100%}
+  .apc-canvas svg{display:block}
+  .apc-tip{
+    position:absolute;top:10px;z-index:3;min-width:138px;
+    background:rgba(27,54,93,.95);color:#FFFDF9;border-radius:11px;padding:7px 9px;
+    font-size:10.5px;font-weight:800;line-height:1.55;box-shadow:0 6px 16px rgba(27,54,93,.25);
+    pointer-events:none;
+  }
+  .apc-tip b{display:block;font-size:11.5px;margin-bottom:2px;color:#FFE8B0}
+  .apc-tip span{display:block}
+  .apc-tip .t-base{color:#FFB4B4}
+  .apc-tip .t-loan{color:#F3D98A}
+
+  .apc-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 2px 0;font-size:9.5px;font-weight:800;color:#7C7261}
+  .apc-legend .lg{display:flex;align-items:center;gap:4px}
+  .apc-legend .lg i{width:14px;height:2px;border-radius:2px;background:#1B365D;display:block}
+  .apc-legend .lg.avg i{background:none;border-top:2px dashed #5F7A96;height:0;width:14px}
+  .apc-legend .lg.base i{background:#A61B1B}
+  .apc-legend .lg.loan i{background:none;border-top:2px dotted #C9A227;height:0;width:14px}
+  .apc-legend .lg.star{color:#B08A45}
+  .apc-foot{margin:7px 3px 0;font-size:9.5px;line-height:1.6;color:#9A917F;word-break:keep-all}
+  .apc-foot b{color:#7C7261}
+
+  .sub-links{display:flex;gap:8px;margin-top:10px}
+  .sub-link{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:38px;border-radius:12px;border:1px solid #E7DCC6;background:#FFFDF8;
+    color:#5A5343;font-size:12px;font-weight:800;text-decoration:none;
+  }
+
+  /* 모달 */
+  .ov{position:fixed;inset:0;z-index:60;display:none}
+  .ov.open{display:block}
+  .ov .mask{position:absolute;inset:0;background:rgba(58,48,32,.34);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .sheet-panel{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:0;
+    width:100%;max-width:480px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;
+    background:#FBF7EF;border-radius:26px 26px 0 0;
+    padding:10px 18px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(80,65,40,.2);
+  }
+  .grab{width:44px;height:5px;border-radius:3px;background:#E4DBC9;margin:2px auto 12px}
+  .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .sheet-head h3{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-0.7px;white-space:nowrap}
+  .sheet-head .sub{font-size:11.5px;color:var(--muted);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .close-x{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:#F1EADB;color:#7C7566;display:grid;place-items:center;cursor:pointer;flex:none}
+
+  .apc-tbl-wrap{
+    flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;margin:6px -6px 0;border-radius:12px;
+    border:1px solid #E7DCC6;background:#FFFDF8;
+  }
+  .apc-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .apc-tbl thead th{
+    position:sticky;top:0;z-index:2;background:#1B365D;color:#FFF8E6;
+    font-size:11px;font-weight:900;letter-spacing:-0.2px;
+    padding:9px 8px;border-bottom:1px solid #14304F;border-right:1px solid rgba(255,255,255,.12);
+    white-space:nowrap;text-align:right;
+  }
+  .apc-tbl thead th:first-child{text-align:left;padding-left:11px}
+  .apc-tbl thead th:last-child{border-right:0}
+  .apc-tbl td{
+    padding:8px 8px;text-align:right;border-bottom:1px solid #EFE6D3;border-right:1px solid #F4ECDC;
+    color:#3B362D;font-weight:700;white-space:nowrap;
+  }
+  .apc-tbl td:last-child{border-right:0}
+  .apc-tbl td.d{text-align:left;padding-left:11px;font-weight:900;color:#1B365D;letter-spacing:-0.2px}
+  .apc-tbl tbody tr:nth-child(odd){background:#FFFDF8}
+  .apc-tbl tbody tr:nth-child(even){background:#F7F1E3}
+  .apc-tbl tbody tr.latest{background:#FDF1CF}
+  .apc-tbl tbody tr.latest td{color:#2B2417}
+  .apc-tbl tbody tr.latest td.sum{color:#8A5A0C}
+  .apc-tbl td.sum{font-weight:900;color:#1B365D}
+  .apc-tbl td.rate{color:#A61B1B;font-weight:800}
+  .apc-tbl td.loan{color:#A8801F;font-weight:800}
+  .apc-modal-f{margin:8px 2px 0;font-size:10px;line-height:1.6;color:#9A917F;word-break:keep-all}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:rgba(27,54,93,.94);color:#FFFDF8;padding:9px 15px;border-radius:999px;
+    font-size:12px;font-weight:800;z-index:90;display:none;white-space:nowrap;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
-    <h1>🏢 수도권 아파트 경매 데이터 허브</h1>
-    <p>AUCT 기준 · 2006.01 ~ 현재 월별 평균 &amp; 금리 데이터 (피클비서실 연동)</p>
+  <div class="auc-head">
+    <h2>🏢 수도권 아파트 경매 통계</h2>
+    <p>AUCT 기준 · 매일 건수를 쌓아 월 평균으로 보여 줍니다.</p>
   </div>
 
-  <div class="card">
-    <div style="font-size:14px;color:var(--muted);" id="asOf">데이터 불러오는 중...</div>
-    <div class="kpi-grid">
-      <div class="kpi"><span>수도권 진행 합계</span><strong id="kTotal">—</strong></div>
-      <div class="kpi"><span>당월 평균</span><strong id="kAvg">—</strong></div>
-      <div class="kpi"><span>예상 대출금리</span><strong id="kLoan">—</strong></div>
-      <div class="kpi"><span>한국은행 기준금리</span><strong id="kBase">—</strong></div>
-    </div>
-    <div class="btns">
-      <a class="btn primary" href="https://jongringer.github.io/assist/">🏠 피클비서실 열기</a>
-      <a class="btn" href="data/auction_monthly.csv" download>📥 엑셀 CSV 다운로드</a>
-      <a class="btn" href="data/auction_data.json" target="_blank">📄 JSON 데이터</a>
-    </div>
+  <a class="apt-auction" id="aptAuction" href="https://auct.kr/auctions/type/apartment" target="_blank" rel="noopener">
+    <span class="apa-ic">🏢</span>
+    <span class="apa-body">
+      <span class="apa-t">수도권 아파트 경매 진행</span>
+      <b class="apa-total" id="apaTotal">—</b>
+      <span class="apa-s" id="apaSido">AUCT 기준 · 데이터 불러오는 중...</span>
+    </span>
+    <span class="apa-go" id="apaAsOf">AUCT ›</span>
+  </a>
+
+  <div class="auc-tools">
+    <button class="auc-tool" id="apcTable" type="button">📊 엑셀표 보기</button>
+    <button class="auc-tool main" id="apcDl" type="button">🖼️ 고해상도 다운로드</button>
   </div>
 
-  <div class="card">
-    <strong style="color:var(--navy);font-size:16px;">📊 최근 12개월 추이</strong>
-    <table>
-      <thead>
-        <tr><th>날짜</th><th>경매건수(평균)</th><th>대출금리</th><th>기준금리</th></tr>
-      </thead>
-      <tbody id="tblBody"></tbody>
-    </table>
+  <section class="apt-chart" id="aptChartCard" aria-label="수도권 아파트 경매 진행건수와 금리 추이">
+    <div class="apc-head">
+      <div class="apc-title">
+        <b>경매 진행건수 · 기준금리 · 예상대출금리</b>
+        <span id="apcSub">월 평균 추이 반영 (건수·금리 연동) · 2006.01~2026.12</span>
+      </div>
+      <div class="apc-btns">
+        <button class="apc-zoom" id="apcZoom" type="button">확대</button>
+      </div>
+    </div>
+    <div class="apc-kpis" id="apcKpis"></div>
+    <div class="apc-body">
+      <div class="apc-scroll" id="apcScroll">
+        <div class="apc-canvas" id="apcCanvas"></div>
+      </div>
+      <div class="apc-tip" id="apcTip" hidden></div>
+    </div>
+    <div class="apc-legend">
+      <span class="lg count"><i></i>진행건수</span>
+      <span class="lg avg"><i></i>장기 평균</span>
+      <span class="lg loan"><i></i>예상대출금리</span>
+      <span class="lg base"><i></i>기준금리</span>
+      <span class="lg star">★ 진입·청산</span>
+    </div>
+    <p class="apc-foot">건수 <b>AUCT</b> · 금리 <b>한국은행 기준금리 / 주택담보 예상대출금리</b> · 2006.01~현재 월별 평균 흐름을 한눈에 볼 수 있습니다.</p>
+  </section>
+
+  <div class="sub-links">
+    <a class="sub-link" href="data/auction_monthly.csv" download>📥 엑셀 CSV 다운로드</a>
+    <a class="sub-link" href="https://jongringer.github.io/assist/">🏠 피클비서실 열기</a>
   </div>
 </div>
 
-<script>
-fetch('data/auction_data.json?t=' + Date.now())
-  .then(r => r.json())
-  .then(d => {
-    const num = n => Number(n).toLocaleString('ko-KR');
-    document.getElementById('asOf').textContent =
-      `${d.updatedAt || ''} 기준 · 서울 ${num(d.seoul)} · 경기 ${num(d.gyeonggi)} · 인천 ${num(d.incheon)}`;
-    document.getElementById('kTotal').textContent = num(d.total) + '건';
-    const mh = d.monthlyHistory || {};
-    const counts = mh.counts || [];
-    const bases = mh.baseRates || [];
-    const loans = mh.loanRates || [];
-    const lastIdx = counts.length - 1;
-    document.getElementById('kAvg').textContent = lastIdx >= 0 ? num(counts[lastIdx]) + '건' : '—';
-    document.getElementById('kLoan').textContent = (d.loanRate || loans[lastIdx] || 0).toFixed(2) + '%';
-    document.getElementById('kBase').textContent = (d.baseRate || bases[lastIdx] || 0).toFixed(2) + '%';
+<div class="ov" id="apcTbl">
+  <div class="mask" id="apcMask"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>📊 경매·금리 엑셀표</h3>
+      <span class="sub" id="apcTblSub">최신순</span>
+      <button class="close-x" id="apcClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="apc-tbl-wrap" id="apcTblWrap">
+      <table class="apc-tbl">
+        <thead>
+          <tr><th>날짜</th><th>경매건수(평균)</th><th>대출금리</th><th>기준금리</th></tr>
+        </thead>
+        <tbody id="apcTblBody"></tbody>
+      </table>
+    </div>
+    <p class="apc-modal-f">위아래로 밀어 전체 기간을 볼 수 있어요 · <b>jongringer/action (auction_data.json)</b> 실시간 데이터입니다.</p>
+  </div>
+</div>
 
-    const [sy, sm] = (mh.from || '2006-01').split('-').map(Number);
-    const rows = [];
-    for (let i = lastIdx; i >= Math.max(0, lastIdx - 11); i--) {
-      const mTotal = (sy * 12 + (sm - 1)) + i;
-      const ym = `${Math.floor(mTotal / 12)}.${String((mTotal % 12) + 1).padStart(2, '0')}`;
-      rows.push(`<tr><td>${ym}</td><td>${num(counts[i])}</td><td>${Number(loans[i]).toFixed(2)}%</td><td>${Number(bases[i]).toFixed(2)}%</td></tr>`);
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const aptNum = n => { const v = Number(n); return isFinite(v) ? String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '—'; };
+  let toastTimer = null;
+  function toast(msg, ms){
+    const el = $('#toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, ms || 2000);
+  }
+
+  let aptAuction = null;
+  const APC = { mode: 'fit', pts: [], geo: null, avg: null };
+
+  const APC_EVENTS = [
+    { y: 2006, m: 5,  t: '버블세븐' },
+    { y: 2008, m: 11, t: 'LTV·DTI 완화' },
+    { y: 2014, m: 8,  t: 'LTV 활성화' },
+    { y: 2020, m: 3,  t: '코로나' },
+    { y: 2020, m: 8,  t: '0.5%' },
+    { y: 2023, m: 1,  t: '고금리' },
+    { y: 2024, m: 5,  t: 'DSR' }
+  ];
+  const APC_PHASES = [
+    { y0: 2006, m0: 1,  y1: 2008, m1: 10, t: '하락기', c: '#7E9CC0' },
+    { y0: 2008, m0: 10, y1: 2012, m1: 9,  t: '상승기', c: '#D9736B' },
+    { y0: 2012, m0: 9,  y1: 2015, m1: 6,  t: '회복기', c: '#E39BB0' },
+    { y0: 2015, m0: 6,  y1: 2019, m1: 10, t: '침체기', c: '#6FA3A3' },
+    { y0: 2019, m0: 10, y1: 2026, m1: 12, t: '약상승/반등', c: '#E8A08A' }
+  ];
+  const APC_STARS = [
+    { y: 2014, m: 3, t: '진입', c: '#D9A12B' },
+    { y: 2022, m: 5, t: '청산', c: '#D2648C' }
+  ];
+
+  function apcMonthOf(i, fy, fm) {
+    const m0 = (fm - 1) + i;
+    return { y: fy + Math.floor(m0 / 12), m: (m0 % 12) + 1 };
+  }
+
+  function apcBuild() {
+    const a = aptAuction || {};
+    const h = a.monthlyHistory || a.history || {};
+    const f = String(h.from || '2006-01').split('-');
+    const fy = +f[0] || 2006, fm = +f[1] || 1;
+    const cs = h.counts || [], bs = h.baseRates || [], ls = h.loanRates || [];
+    if (!cs.length) return null;
+    const pts = [];
+    for (let i = 0; i < cs.length; i++) {
+      const ym = apcMonthOf(i, fy, fm);
+      pts.push({ mi: i, y: ym.y, m: ym.m, count: +cs[i], base: bs[i] != null ? +bs[i] : null, loan: ls[i] != null ? +ls[i] : null });
     }
-    document.getElementById('tblBody').innerHTML = rows.join('');
-  })
-  .catch(() => {
-    document.getElementById('asOf').textContent = '데이터를 불러오지 못했습니다.';
+    const last = pts[pts.length - 1];
+    const toKey = String(h.to || (last.y + '-' + pad(last.m))).slice(0, 7);
+    let dsum = 0, dn = 0;
+    (a.dailySamples || []).forEach(sm => {
+      if (sm && sm.total != null && String(sm.date).slice(0, 7) === toKey) { dsum += +sm.total; dn++; }
+    });
+    if (dn) last.count = Math.round(dsum / dn);
+    const sumAll = pts.reduce((acc, p) => acc + p.count, 0);
+    const avgAll = pts.length ? Math.round(sumAll / pts.length) : null;
+    return { pts, a, fy, fm, avgAll };
+  }
+
+  function renderSummary() {
+    const a = aptAuction || {};
+    const total = a.total != null ? Number(a.total) : (Number(a.seoul||0) + Number(a.gyeonggi||0) + Number(a.incheon||0));
+    $('#apaTotal').textContent = aptNum(total) + '건';
+    $('#apaSido').textContent = '서울 ' + aptNum(a.seoul) + '건 · 경기 ' + aptNum(a.gyeonggi) + '건 · 인천 ' + aptNum(a.incheon) + '건' +
+      (a.updatedAt ? ' (AUCT · ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준)' : '');
+    $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
+  }
+
+  function apcKpis(a, pts, avgAll) {
+    const box = $('#apcKpis');
+    if (!box) return;
+    const last = pts[pts.length - 1];
+    const base = a.baseRate != null ? +a.baseRate : (last ? last.base : null);
+    const loan = a.loanRate != null ? +a.loanRate : (last ? last.loan : null);
+    const mLabel = last ? (last.y + '.' + pad(last.m)) : '';
+    const diff = (last && avgAll != null) ? last.count - avgAll : null;
+    const monthAvg = last ? last.count : a.total;
+    const cnt = n => n == null ? '—' : aptNum(n) + '<em>건</em>';
+    const rate = n => n == null ? '—' : (Math.round(n * 100) / 100).toFixed(2) + '<em>%</em>';
+    box.innerHTML =
+      '<div class="apc-kpi"><span>경매건수 평균' + (mLabel ? ' · ' + esc(mLabel) : '') + '</span><b>' + cnt(monthAvg) + '</b></div>' +
+      '<div class="apc-kpi c-loan"><span>예상대출금리</span><b>' + rate(loan) + '</b></div>' +
+      '<div class="apc-kpi c-base"><span>기준금리</span><b>' + rate(base) + '</b></div>' +
+      '<div class="apc-kpi c-wk"><span>장기 평균(2006~)</span><b>' +
+        (avgAll != null ? aptNum(avgAll) + '건' : '—') +
+        (diff != null && diff !== 0 ? ' <i class="' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '▲' : '▼') + aptNum(Math.abs(diff)) + '</i>' : '') +
+      '</b></div>';
+  }
+
+  function apcRender() {
+    const canvas = $('#apcCanvas');
+    const built = apcBuild();
+    if (!built) return;
+    const { pts, a, fy, fm, avgAll } = built;
+    APC.pts = pts; APC.avg = avgAll;
+    apcKpis(a, pts, avgAll);
+
+    const wide = APC.mode === 'wide';
+    const W = wide ? 780 : 440, H = 300;
+    const padL = 32, padR = 28, padT = 40, padB = 54;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const miMax = pts[pts.length - 1].mi || 1;
+    const yMax = 3000, rMax = 9;
+    const X = mi => padL + (mi / miMax) * pw;
+    const Y = v => padT + ph - (Math.max(0, Math.min(v, yMax)) / yMax) * ph;
+    const R = v => padT + ph - (Math.max(0, Math.min(v, rMax)) / rMax) * ph;
+    const miOf = (y, m) => (y - fy) * 12 + (m - fm);
+
+    const s = [];
+    s.push(`<svg class="apc-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`);
+    s.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#FAF7EE"/>`);
+    s.push(`<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="#FFFDF8"/>`);
+
+    for (let g = 0; g <= yMax; g += 500) {
+      const gy = Y(g);
+      s.push(`<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${padL+pw}" y2="${gy.toFixed(1)}" stroke="#EAE2D2" stroke-width="0.8"/>`);
+      s.push(`<text x="${padL-4}" y="${(gy+3).toFixed(1)}" text-anchor="end" font-size="8" fill="#9A917F">${aptNum(g)}</text>`);
+    }
+    for (let rg = 0; rg <= rMax; rg += 3) {
+      const ry = R(rg);
+      s.push(`<text x="${padL+pw+4}" y="${(ry+3).toFixed(1)}" text-anchor="start" font-size="8" fill="#B08A45">${rg}%</text>`);
+    }
+    const step = wide ? 2 : 4;
+    for (let yy = fy; yy <= 2026; yy += step) {
+      const mx = X(miOf(yy, 1));
+      if (mx < padL - 1 || mx > padL + pw + 1) continue;
+      s.push(`<line x1="${mx.toFixed(1)}" y1="${padT}" x2="${mx.toFixed(1)}" y2="${padT+ph}" stroke="#F1EADB" stroke-width="0.7"/>`);
+      s.push(`<text x="${mx.toFixed(1)}" y="${H-padB+30}" text-anchor="middle" font-size="8.5" fill="#9A917F">${yy}</text>`);
+    }
+
+    const phY = H - padB + 6, phH = 13;
+    APC_PHASES.forEach(p0 => {
+      let x0 = X(miOf(p0.y0, p0.m0)), x1 = X(miOf(p0.y1, p0.m1));
+      x0 = Math.max(padL, Math.min(x0, padL + pw)); x1 = Math.max(padL, Math.min(x1, padL + pw));
+      if (x1 - x0 < 2) return;
+      s.push(`<rect x="${x0.toFixed(1)}" y="${phY}" width="${(x1-x0).toFixed(1)}" height="${phH}" rx="4" fill="${p0.c}" opacity="0.92"/>`);
+      if (x1 - x0 > 26) s.push(`<text x="${((x0+x1)/2).toFixed(1)}" y="${phY+9.6}" text-anchor="middle" font-size="7.6" font-weight="700" fill="#fff">${esc(p0.t)}</text>`);
+    });
+
+    APC_EVENTS.forEach((ev, k) => {
+      const ex = X(miOf(ev.y, ev.m));
+      if (ex < padL || ex > padL + pw) return;
+      if (!wide && k % 2) return;
+      s.push(`<line x1="${ex.toFixed(1)}" y1="${padT-2}" x2="${ex.toFixed(1)}" y2="${padT+ph}" stroke="#C8B98E" stroke-width="0.7" stroke-dasharray="2 3"/>`);
+      const lx = Math.min(Math.max(ex, padL + 18), padL + pw - 18);
+      const ly = padT - 8 - (k % 2) * 11;
+      s.push(`<text x="${lx.toFixed(1)}" y="${ly}" text-anchor="middle" font-size="7.4" font-weight="700" fill="#8C7A4E">${esc(ev.t)}</text>`);
+    });
+
+    if (avgAll != null) {
+      const ay = Y(avgAll);
+      s.push(`<line x1="${padL}" y1="${ay.toFixed(1)}" x2="${padL+pw}" y2="${ay.toFixed(1)}" stroke="#5F7A96" stroke-width="1.1" stroke-dasharray="5 4" opacity="0.85"/>`);
+      s.push(`<text x="${padL+5}" y="${(ay-4).toFixed(1)}" font-size="8.2" font-weight="800" fill="#4E6B86">장기 평균 ${aptNum(avgAll)}건</text>`);
+    }
+
+    const cp = pts.map(p => `${X(p.mi).toFixed(1)},${Y(p.count).toFixed(1)}`).join(' ');
+    s.push(`<polyline points="${cp}" fill="none" stroke="#1B365D" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`);
+
+    const lp = pts.filter(p => p.loan != null).map(p => `${X(p.mi).toFixed(1)},${R(p.loan).toFixed(1)}`).join(' ');
+    s.push(`<polyline points="${lp}" fill="none" stroke="#C9A227" stroke-width="1.9" stroke-dasharray="0.5 4.2" stroke-linecap="round"/>`);
+
+    const bp = []; let prevB = null;
+    pts.forEach(p => {
+      if (p.base == null) return;
+      const x = X(p.mi), y = R(p.base);
+      if (prevB != null) bp.push(`${x.toFixed(1)},${R(prevB).toFixed(1)}`);
+      bp.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      prevB = p.base;
+    });
+    s.push(`<polyline points="${bp.join(' ')}" fill="none" stroke="#A61B1B" stroke-width="2" stroke-linejoin="round"/>`);
+
+    APC_STARS.forEach(st => {
+      const sx = X(miOf(st.y, st.m));
+      if (sx < padL || sx > padL + pw) return;
+      s.push(`<text x="${sx.toFixed(1)}" y="${Y(1500)+7}" text-anchor="middle" font-size="20" fill="${st.c}">★</text>`);
+      s.push(`<text x="${sx.toFixed(1)}" y="${Y(1500)+21}" text-anchor="middle" font-size="8.4" font-weight="800" fill="${st.c}">${esc(st.t)}</text>`);
+    });
+
+    const lastP = pts[pts.length - 1];
+    const lx2 = X(lastP.mi), ly2 = Y(lastP.count);
+    s.push(`<circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="3.4" fill="#1B365D"/>`);
+    s.push(`<circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="6.2" fill="none" stroke="#1B365D" stroke-width="0.8" opacity="0.35"/>`);
+    const anchor = lx2 > padL + pw - 44 ? 'end' : 'start';
+    const offx = anchor === 'end' ? -7 : 7;
+    s.push(`<text x="${(lx2+offx).toFixed(1)}" y="${(ly2-5).toFixed(1)}" text-anchor="${anchor}" font-size="9.6" font-weight="900" fill="#1B365D">평균 ${aptNum(lastP.count)}건</text>`);
+    const lr = R(lastP.base);
+    s.push(`<circle cx="${lx2.toFixed(1)}" cy="${lr.toFixed(1)}" r="2.6" fill="#A61B1B"/>`);
+    s.push(`<text x="${(lx2+offx).toFixed(1)}" y="${(lr+11).toFixed(1)}" text-anchor="${anchor}" font-size="9" font-weight="900" fill="#A61B1B">${Number(lastP.base).toFixed(2)}%</text>`);
+
+    s.push(`<g id="apcGuide" style="display:none"><line x1="0" y1="${padT}" x2="0" y2="${padT+ph}" stroke="#1B365D" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.55"/><circle r="3" fill="#1B365D"/></g>`);
+    s.push(`<rect x="${padL}" y="0" width="${pw}" height="${H}" fill="transparent" style="cursor:crosshair"/>`);
+    s.push('</svg>');
+
+    canvas.innerHTML = s.join('');
+    APC.geo = { W, padL, pw, miMax, H, padT, ph };
+    const svg = canvas.querySelector('svg');
+    if (svg) { svg.style.width = wide ? W + 'px' : '100%'; svg.style.height = 'auto'; }
+    const sc = $('#apcScroll');
+    if (sc && wide) { try { sc.scrollLeft = sc.scrollWidth; } catch (e) {} }
+  }
+
+  function apcShowAt(clientX) {
+    const svg = $('#apcCanvas svg'), g = APC.geo, tip = $('#apcTip'), guide = $('#apcGuide');
+    if (!svg || !g || !APC.pts.length) return;
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const sx = (clientX - r.left) / r.width * g.W;
+    const mi = (sx - g.padL) / g.pw * g.miMax;
+    let best = 0, bd = 1e9;
+    APC.pts.forEach((p, i) => { const d = Math.abs(p.mi - mi); if (d < bd) { bd = d; best = i; } });
+    const p = APC.pts[best];
+    const X = g.padL + (p.mi / g.miMax) * g.pw;
+    const pY = g.padT + g.ph - (Math.max(0, Math.min(p.count, 3000)) / 3000) * g.ph;
+    if (guide) {
+      guide.style.display = '';
+      guide.querySelector('line').setAttribute('x1', X.toFixed(1));
+      guide.querySelector('line').setAttribute('x2', X.toFixed(1));
+      guide.querySelector('circle').setAttribute('cx', X.toFixed(1));
+      guide.querySelector('circle').setAttribute('cy', pY.toFixed(1));
+    }
+    tip.innerHTML = `<b>${p.y}.${pad(p.m)}</b><span class="t-count">진행 ${aptNum(p.count)}건</span><span class="t-loan">예상대출 ${p.loan==null?'—':p.loan.toFixed(2)+'%'}</span><span class="t-base">기준금리 ${p.base==null?'—':p.base.toFixed(2)+'%'}</span>`;
+    tip.hidden = false;
+    const box = $('#apcScroll').getBoundingClientRect();
+    const px = r.left - box.left + X / g.W * r.width;
+    tip.style.left = Math.max(6, Math.min(px + 10, box.width - 150)) + 'px';
+  }
+  function apcHide() { $('#apcTip').hidden = true; const g = $('#apcGuide'); if (g) g.style.display = 'none'; }
+
+  function renderTableModal() {
+    const built = apcBuild();
+    if (!built) return;
+    const rows = built.pts.slice().reverse();
+    $('#apcTblBody').innerHTML = rows.map((p, idx) =>
+      `<tr class="${idx === 0 ? 'latest' : ''}">` +
+      `<td class="d">${p.y}.${pad(p.m)}</td>` +
+      `<td class="sum">${aptNum(p.count)}</td>` +
+      `<td class="loan">${p.loan != null ? p.loan.toFixed(2) + '%' : '—'}</td>` +
+      `<td class="rate">${p.base != null ? p.base.toFixed(2) + '%' : '—'}</td>` +
+      `</tr>`
+    ).join('');
+    $('#apcTblSub').textContent = `최신순 · ${rows.length}개월 · ${rows[0].y}.${pad(rows[0].m)} ~ ${rows[rows.length-1].y}.${pad(rows[rows.length-1].m)}`;
+  }
+
+  function downloadHiRes() {
+    const was = APC.mode;
+    if (APC.mode !== 'wide') { APC.mode = 'wide'; apcRender(); }
+    const svgEl = $('#apcCanvas svg');
+    if (!svgEl) return;
+    const g = APC.geo;
+    const OUT_W = 2400, OUT_H = Math.round(g.H * OUT_W / g.W);
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', OUT_W);
+    clone.setAttribute('height', OUT_H);
+    clone.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+    clone.setAttribute('font-family', "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif");
+    const hid = clone.querySelector('#apcGuide'); if (hid) hid.remove();
+    const str = new XMLSerializer().serializeToString(clone);
+    if (APC.mode !== was) { APC.mode = was; apcRender(); }
+    const img = new Image();
+    toast('고해상도 이미지를 만드는 중…', 1400);
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = OUT_W; cv.height = OUT_H;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FAF7EE'; ctx.fillRect(0, 0, OUT_W, OUT_H);
+      ctx.drawImage(img, 0, 0, OUT_W, OUT_H);
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = '수도권_아파트_경매진행건수_금리추이_2006_2026.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(`고해상도 PNG(${OUT_W}×${OUT_H}) 저장 완료`, 2400);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+  }
+
+  $('#apcZoom').addEventListener('click', () => {
+    APC.mode = APC.mode === 'fit' ? 'wide' : 'fit';
+    $('#apcZoom').textContent = APC.mode === 'wide' ? '전체' : '확대';
+    apcRender();
   });
+  $('#apcTable').addEventListener('click', () => { renderTableModal(); $('#apcTbl').classList.add('open'); $('#apcTblWrap').scrollTop = 0; });
+  $('#apcClose').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
+  $('#apcMask').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
+  $('#apcDl').addEventListener('click', downloadHiRes);
+
+  const sc = $('#apcScroll');
+  sc.addEventListener('pointerdown', e => apcShowAt(e.clientX));
+  sc.addEventListener('pointermove', e => apcShowAt(e.clientX));
+  sc.addEventListener('pointerleave', apcHide);
+  sc.addEventListener('touchstart', e => { if (e.touches[0]) apcShowAt(e.touches[0].clientX); }, { passive: true });
+  sc.addEventListener('touchmove', e => { if (e.touches[0]) apcShowAt(e.touches[0].clientX); }, { passive: true });
+
+  fetch('data/auction_data.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(d => {
+      aptAuction = d;
+      renderSummary();
+      apcRender();
+    })
+    .catch(() => {
+      $('#apaSido').textContent = '데이터를 불러오지 못했습니다.';
+    });
+})();
 </script>
 </body>
 </html>
