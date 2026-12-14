@@ -208,7 +208,7 @@
       <span class="lg avg"><i></i>장기 평균</span>
       <span class="lg loan"><i></i>예상대출금리</span>
       <span class="lg base"><i></i>기준금리</span>
-      <span class="lg star">★ 진입·청산</span>
+      
     </div>
     <p class="apc-foot">건수 <b>AUCT</b> · 금리 <b>한국은행 기준금리 / 주택담보 예상대출금리</b> · 2006.01~현재 월별 평균 흐름을 한눈에 볼 수 있습니다.</p>
   </section>
@@ -276,10 +276,7 @@
     { y0: 2015, m0: 6,  y1: 2019, m1: 10, t: '침체기', c: '#6FA3A3' },
     { y0: 2019, m0: 10, y1: 2026, m1: 12, t: '약상승/반등', c: '#E8A08A' }
   ];
-  const APC_STARS = [
-    { y: 2014, m: 3, t: '진입', c: '#D9A12B' },
-    { y: 2022, m: 5, t: '청산', c: '#D2648C' }
-  ];
+  const APC_STARS = [];
 
   function apcMonthOf(i, fy, fm) {
     const m0 = (fm - 1) + i;
