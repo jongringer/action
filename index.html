@@ -361,7 +361,12 @@
     const total = a.total != null ? Number(a.total) : (Number(a.seoul||0) + Number(a.gyeonggi||0) + Number(a.incheon||0));
     $('#apaTotal').textContent = aptNum(total) + '건';
     $('#apaSido').style.display = '';
-    $('#apaSido').innerHTML = a.updatedAt ? ('AUCT · ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준') : 'AUCT 기준';
+    let koDate = '';
+    if (a.updatedAt) {
+      const dp = String(a.updatedAt).split('-');
+      if (dp.length === 3) koDate = `${dp[0]}년 ${+dp[1]}월 ${+dp[2]}일 기준`;
+    }
+    $('#apaSido').innerHTML = koDate ? `<span style="font-size:13px;font-weight:700;color:#5A5343">${esc(koDate)}</span>` : 'AUCT 기준';
     $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
   }
 
