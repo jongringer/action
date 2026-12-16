@@ -156,6 +156,23 @@
   .apc-tbl td.rate{color:#A61B1B;font-weight:800}
   .apc-tbl td.loan{color:#A8801F;font-weight:800}
   .apc-modal-f{margin:8px 2px 0;font-size:10px;line-height:1.6;color:#9A917F;word-break:keep-all}
+  .auc-tools-bottom{margin:10px 0 4px}
+  .auc-tools-bottom .auc-tool{width:100%}
+  .apc-month-tabs{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
+  .apc-mtab{
+    height:34px;padding:0 14px;border-radius:999px;border:1px solid #E1D4B6;background:#FFFDF8;
+    color:#7A6E58;font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  }
+  .apc-mtab.on{background:#1B365D;border-color:#16304F;color:#FFF8E6}
+  .apc-daily-tbl td{vertical-align:middle;padding:7px 6px}
+  .apc-daily-tbl .dv{display:block;font-size:13.5px;font-weight:900;color:#2B2417;line-height:1.15}
+  .apc-daily-tbl td.sum .dv{color:#1B365D}
+  .apc-daily-tbl .dd{display:inline-block;margin-top:2px;font-size:11px;font-weight:800;padding:1px 5px;border-radius:5px;line-height:1.25}
+  .apc-daily-tbl .dd.up{color:#C0392B;background:#FDECEC}
+  .apc-daily-tbl .dd.dn{color:#1E60B8;background:#EAF2FD}
+  .apc-daily-tbl .dd.eq{color:#8E8574;background:#F1EADB}
+  .apc-daily-tbl .dd.na{color:#B5AC9A;background:transparent;padding:0}
+  .apc-daily-empty{text-align:center!important;padding:24px 12px!important;color:#7C7261;font-size:13px;line-height:1.6;word-break:keep-all}
 
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
@@ -183,7 +200,7 @@
 
   <div class="auc-tools">
     <button class="auc-tool" id="apcTable" type="button">📊 엑셀표 보기</button>
-    <button class="auc-tool main" id="apcDl" type="button">🖼️ 고해상도 다운로드</button>
+    <button class="auc-tool main" id="apcDaily" type="button">📈 일간변동</button>
   </div>
 
   <section class="apt-chart" id="aptChartCard" aria-label="수도권 아파트 경매 진행건수와 금리 추이">
@@ -213,6 +230,10 @@
     <p class="apc-foot">건수 <b>AUCT</b> · 금리 <b>한국은행 기준금리 / 주택담보 예상대출금리</b> · 2006.01~현재 월별 평균 흐름을 한눈에 볼 수 있습니다.</p>
   </section>
 
+  <div class="auc-tools-bottom">
+    <button class="auc-tool main" id="apcDl" type="button">🖼️ 고해상도 다운로드</button>
+  </div>
+
   <div class="sub-links">
     <a class="sub-link" href="data/auction_monthly.csv" download>📥 엑셀 CSV 다운로드</a>
   </div>
@@ -236,6 +257,28 @@
       </table>
     </div>
     <p class="apc-modal-f">위아래로 밀어 전체 기간을 볼 수 있어요 · <b>jongringer/auction (auction_data.json)</b> 실시간 데이터입니다.</p>
+  </div>
+</div>
+
+<div class="ov" id="apcDailySheet">
+  <div class="mask" id="apcDailyMask"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h3>📈 일간변동 엑셀표</h3>
+      <span class="sub" id="apcDailySub">전일 대비 증감</span>
+      <button class="close-x" id="apcDailyClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="apc-month-tabs" id="apcDailyTabs"></div>
+    <div class="apc-tbl-wrap" id="apcDailyWrap">
+      <table class="apc-tbl apc-daily-tbl">
+        <thead>
+          <tr><th>날짜</th><th>서울</th><th>경기</th><th>인천</th><th>합계</th></tr>
+        </thead>
+        <tbody id="apcDailyBody"></tbody>
+      </table>
+    </div>
+    <p class="apc-modal-f" id="apcDailyFoot">AUCT 일별 수집은 2026.12.14부터 시작되어 11월·12.01~12.13 일간 기록은 없습니다. 매일 아침 자동 누적됩니다.</p>
   </div>
 </div>
 
@@ -533,9 +576,97 @@
     $('#apcZoom').textContent = APC.mode === 'wide' ? '전체' : '확대';
     apcRender();
   });
+  let APC_DAILY_YM = '';
+  function apcPrevYm(ym) {
+    const p = String(ym || '').split('-');
+    let y = +p[0] || 2026, m = +p[1] || 12;
+    m -= 1;
+    if (m < 1) { m = 12; y -= 1; }
+    return y + '-' + pad(m);
+  }
+  function renderDailyModal(reqYm) {
+    const a = aptAuction || {};
+    const rawDays = (a.dailySamples || []).slice().filter(x => x && x.date);
+    rawDays.sort((p, q) => String(p.date) < String(q.date) ? -1 : (String(p.date) > String(q.date) ? 1 : 0));
+    const enriched = rawDays.map((cur, idx) => {
+      const prev = idx > 0 ? rawDays[idx - 1] : null;
+      return {
+        date: String(cur.date),
+        seoul: cur.seoul != null ? +cur.seoul : null,
+        gyeonggi: cur.gyeonggi != null ? +cur.gyeonggi : null,
+        incheon: cur.incheon != null ? +cur.incheon : null,
+        total: cur.total != null ? +cur.total : null,
+        dSeoul: (prev && cur.seoul != null && prev.seoul != null) ? (+cur.seoul - +prev.seoul) : null,
+        dGyeonggi: (prev && cur.gyeonggi != null && prev.gyeonggi != null) ? (+cur.gyeonggi - +prev.gyeonggi) : null,
+        dIncheon: (prev && cur.incheon != null && prev.incheon != null) ? (+cur.incheon - +prev.incheon) : null,
+        dTotal: (prev && cur.total != null && prev.total != null) ? (+cur.total - +prev.total) : null
+      };
+    });
+    const ymSet = {};
+    let latestYm = enriched.length ? enriched[enriched.length - 1].date.slice(0, 7) : String(a.updatedAt || '2026-12-17').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(latestYm)) latestYm = '2026-12';
+    ymSet[latestYm] = true;
+    ymSet[apcPrevYm(latestYm)] = true;
+    enriched.forEach(r => { ymSet[r.date.slice(0, 7)] = true; });
+    const yms = Object.keys(ymSet).sort().reverse();
+    const curYm = reqYm && ymSet[reqYm] ? reqYm : (APC_DAILY_YM && ymSet[APC_DAILY_YM] ? APC_DAILY_YM : yms[0]);
+    APC_DAILY_YM = curYm;
+    $('#apcDailyTabs').innerHTML = yms.map(ym => {
+      const p = ym.split('-');
+      const label = (+p[1]) + '월' + (ym === latestYm ? ' (이번 달)' : '');
+      return `<button type="button" class="apc-mtab${ym === curYm ? ' on' : ''}" data-ym="${esc(ym)}">${esc(label)}</button>`;
+    }).join('');
+    $('#apcDailyTabs').querySelectorAll('[data-ym]').forEach(btn => {
+      btn.addEventListener('click', () => renderDailyModal(btn.getAttribute('data-ym')));
+    });
+    const monthRows = enriched.filter(r => r.date.slice(0, 7) === curYm).reverse();
+    const wdays = ['일', '월', '화', '수', '목', '금', '토'];
+    const fmtDay = ds => {
+      const p = ds.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+      const wd = isNaN(dt.getTime()) ? '' : ` (${wdays[dt.getDay()]})`;
+      return `${p[1]}.${p[2]}${wd}`;
+    };
+    const fmtCell = (val, diff, cls) => {
+      const vStr = val != null ? aptNum(val) : '—';
+      let dHtml = '<span class="dd na">—</span>';
+      if (diff != null) {
+        if (diff > 0) dHtml = `<span class="dd up">+${aptNum(diff)}</span>`;
+        else if (diff < 0) dHtml = `<span class="dd dn">${aptNum(diff)}</span>`;
+        else dHtml = '<span class="dd eq">0</span>';
+      }
+      return `<td${cls ? ` class="${cls}"` : ''}><span class="dv">${vStr}</span>${dHtml}</td>`;
+    };
+    if (monthRows.length) {
+      $('#apcDailyBody').innerHTML = monthRows.map((r, idx) =>
+        `<tr${idx === 0 && curYm === latestYm ? ' class="latest"' : ''}>` +
+        `<td class="d">${esc(fmtDay(r.date))}</td>` +
+        fmtCell(r.seoul, r.dSeoul, '') +
+        fmtCell(r.gyeonggi, r.dGyeonggi, '') +
+        fmtCell(r.incheon, r.dIncheon, '') +
+        fmtCell(r.total, r.dTotal, 'sum') +
+        '</tr>'
+      ).join('');
+    } else {
+      const h = a.history || {};
+      let refAvg = null;
+      if (h.from && h.counts && h.counts.length) {
+        const fp = String(h.from).split('-'), cp = curYm.split('-');
+        const idxM = ((+cp[0]) - (+fp[0])) * 12 + ((+cp[1]) - (+fp[1]));
+        if (idxM >= 0 && idxM < h.counts.length) refAvg = h.counts[idxM];
+      }
+      const mp = curYm.split('-');
+      $('#apcDailyBody').innerHTML = `<tr><td colspan="5" class="apc-daily-empty"><b>${+mp[0]}년 ${+mp[1]}월은 일간 기록이 없습니다.</b><br>AUCT 일별 자동 수집은 2026.12.14부터 시작됐어요.${refAvg != null ? `<br>(참고 · ${+mp[1]}월 평균 진행건수: <b>${aptNum(refAvg)}건</b>)` : ''}</td></tr>`;
+    }
+    $('#apcDailySub').textContent = monthRows.length ? `${monthRows.length}일 누적 · 최신순` : '일간 수집 전';
+    $('#apcDailyWrap').scrollTop = 0;
+  }
+
   $('#apcTable').addEventListener('click', () => { renderTableModal(); $('#apcTbl').classList.add('open'); $('#apcTblWrap').scrollTop = 0; });
   $('#apcClose').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
   $('#apcMask').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
+  $('#apcDaily').addEventListener('click', () => { renderDailyModal(); $('#apcDailySheet').classList.add('open'); });
+  $('#apcDailyClose').addEventListener('click', () => $('#apcDailySheet').classList.remove('open'));
+  $('#apcDailyMask').addEventListener('click', () => $('#apcDailySheet').classList.remove('open'));
   $('#apcDl').addEventListener('click', downloadHiRes);
 
   const sc = $('#apcScroll');
