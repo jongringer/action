@@ -71,8 +71,8 @@
   .apc-kpi span{display:block;font-size:9.5px;font-weight:800;color:#9A917F;letter-spacing:-0.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .apc-kpi b{display:block;margin-top:1px;font-size:17px;font-weight:900;letter-spacing:-0.8px;color:#1B365D;font-variant-numeric:tabular-nums;white-space:nowrap}
   .apc-kpi b em{font-style:normal;font-size:10.5px;font-weight:800;color:#8C8371;margin-left:1px}
-  .apc-kpi.c-base b{color:#E53935}
-  .apc-kpi.c-loan b{color:#FFD400}
+  .apc-kpi.c-base b{color:#D4A000}
+  .apc-kpi.c-loan b{color:#E53935}
   .apc-kpi.c-wk b{font-size:13.5px;letter-spacing:-0.3px;color:#5A5343}
   .apc-kpi b i{font-style:normal;font-size:10px;font-weight:900;margin-left:2px}
   .apc-kpi b i.up{color:#C0553C}
@@ -90,15 +90,15 @@
   }
   .apc-tip b{display:block;font-size:11.5px;margin-bottom:2px;color:#FFE8B0}
   .apc-tip span{display:block}
-  .apc-tip .t-base{color:#FFB4B4}
-  .apc-tip .t-loan{color:#F3D98A}
+  .apc-tip .t-base{color:#F3D98A}
+  .apc-tip .t-loan{color:#FFB4B4}
 
   .apc-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 2px 0;font-size:9.5px;font-weight:800;color:#7C7261}
   .apc-legend .lg{display:flex;align-items:center;gap:4px}
   .apc-legend .lg i{width:14px;height:2px;border-radius:2px;background:#3E7CB1;display:block}
   .apc-legend .lg.avg i{background:none;border-top:1px dashed #8FB3D9;height:0;width:14px}
-  .apc-legend .lg.base i{background:#E53935;height:1px}
-  .apc-legend .lg.loan i{background:#FFD400;height:1px}
+  .apc-legend .lg.base i{background:#FFD400;height:1px}
+  .apc-legend .lg.loan i{background:#E53935;height:1px}
   .apc-legend .lg.star{color:#B08A45}
   .apc-foot{margin:7px 3px 0;font-size:9.5px;line-height:1.6;color:#9A917F;word-break:keep-all}
   .apc-foot b{color:#7C7261}
@@ -153,8 +153,8 @@
   .apc-tbl tbody tr.latest td{color:#2B2417}
   .apc-tbl tbody tr.latest td.sum{color:#8A5A0C}
   .apc-tbl td.sum{font-weight:900;color:#1B365D}
-  .apc-tbl td.rate{color:#A61B1B;font-weight:800}
-  .apc-tbl td.loan{color:#A8801F;font-weight:800}
+  .apc-tbl td.rate{color:#A8801F;font-weight:800}
+  .apc-tbl td.loan{color:#A61B1B;font-weight:800}
   .apc-modal-f{margin:8px 2px 0;font-size:10px;line-height:1.6;color:#9A917F;word-break:keep-all}
   .auc-tools-bottom{margin:10px 0 4px}
   .auc-tools-bottom .auc-tool{width:100%}
@@ -201,7 +201,7 @@
   </a>
 
   <div class="auc-tools">
-    <button class="auc-tool" id="apcTable" type="button">📊 엑셀표 보기</button>
+    <button class="auc-tool" id="apcTable" type="button">📊 월간 변동</button>
     <button class="auc-tool main" id="apcDaily" type="button">📈 일간변동</button>
   </div>
 
@@ -246,7 +246,7 @@
   <div class="sheet-panel">
     <div class="grab"></div>
     <div class="sheet-head">
-      <h3>📊 경매·금리 엑셀표</h3>
+      <h3>📊 월간 변동 엑셀표</h3>
       <span class="sub" id="apcTblSub">최신순</span>
       <button class="close-x" id="apcClose" aria-label="닫기">✕</button>
     </div>
@@ -458,7 +458,7 @@
     s.push(`<polyline points="${cp}" fill="none" stroke="#3E7CB1" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`);
 
     const lp = pts.filter(p => p.loan != null).map(p => `${X(p.mi).toFixed(1)},${R(p.loan).toFixed(1)}`).join(' ');
-    s.push(`<polyline points="${lp}" fill="none" stroke="#FFD400" stroke-width="0.9" stroke-linecap="round"/>`);
+    s.push(`<polyline points="${lp}" fill="none" stroke="#E53935" stroke-width="0.9" stroke-linecap="round"/>`);
 
     const bp = []; let prevB = null;
     pts.forEach(p => {
@@ -468,7 +468,7 @@
       bp.push(`${x.toFixed(1)},${y.toFixed(1)}`);
       prevB = p.base;
     });
-    s.push(`<polyline points="${bp.join(' ')}" fill="none" stroke="#E53935" stroke-width="0.9" stroke-linejoin="round"/>`);
+    s.push(`<polyline points="${bp.join(' ')}" fill="none" stroke="#FFD400" stroke-width="0.9" stroke-linejoin="round"/>`);
 
     APC_STARS.forEach(st => {
       const sx = X(miOf(st.y, st.m));
@@ -485,8 +485,8 @@
     const offx = anchor === 'end' ? -7 : 7;
     s.push(`<text x="${(lx2+offx).toFixed(1)}" y="${(ly2-5).toFixed(1)}" text-anchor="${anchor}" font-size="9.6" font-weight="900" fill="#1B365D">평균 ${aptNum(lastP.count)}건</text>`);
     const lr = R(lastP.base);
-    s.push(`<circle cx="${lx2.toFixed(1)}" cy="${lr.toFixed(1)}" r="2.6" fill="#A61B1B"/>`);
-    s.push(`<text x="${(lx2+offx).toFixed(1)}" y="${(lr+11).toFixed(1)}" text-anchor="${anchor}" font-size="9" font-weight="900" fill="#A61B1B">${Number(lastP.base).toFixed(2)}%</text>`);
+    s.push(`<circle cx="${lx2.toFixed(1)}" cy="${lr.toFixed(1)}" r="2.6" fill="#A8801F"/>`);
+    s.push(`<text x="${(lx2+offx).toFixed(1)}" y="${(lr+11).toFixed(1)}" text-anchor="${anchor}" font-size="9" font-weight="900" fill="#A8801F">${Number(lastP.base).toFixed(2)}%</text>`);
 
     s.push(`<g id="apcGuide" style="display:none"><line x1="0" y1="${padT}" x2="0" y2="${padT+ph}" stroke="#1B365D" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.55"/><circle r="3" fill="#1B365D"/></g>`);
     s.push(`<rect x="${padL}" y="0" width="${pw}" height="${H}" fill="transparent" style="cursor:crosshair"/>`);
