@@ -173,6 +173,8 @@
   .apc-daily-tbl .dd.eq{color:#8E8574;background:#F1EADB}
   .apc-daily-tbl .dd.na{color:#B5AC9A;background:transparent;padding:0}
   .apc-daily-empty{text-align:center!important;padding:24px 12px!important;color:#7C7261;font-size:13px;line-height:1.6;word-break:keep-all}
+  .apa-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+  @media (max-width:420px){.apa-s .apa-line{font-size:11.5px;letter-spacing:-0.4px}}
 
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
@@ -358,8 +360,10 @@
     const prev = smp.length ? smp[smp.length - 1] : null;
     const dlt = (cur, old) => { if (!prev || cur == null || old == null) return ''; const d = cur - old;
       return d > 0 ? ' (<span style="color:#D32F2F">▲' + aptNum(d) + '</span>)' : d < 0 ? ' (<span style="color:#1565C0">▼' + aptNum(-d) + '</span>)' : ' (0)'; };
-    $('#apaSido').innerHTML = '서울 ' + aptNum(a.seoul) + '건' + dlt(a.seoul, prev && prev.seoul) + ' · 경기 ' + aptNum(a.gyeonggi) + '건' + dlt(a.gyeonggi, prev && prev.gyeonggi) + ' · 인천 ' + aptNum(a.incheon) + '건' + dlt(a.incheon, prev && prev.incheon) +
-      (a.updatedAt ? ' (AUCT · ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준)' : '');
+    $('#apaSido').innerHTML =
+      '<span class="apa-line">서울 ' + aptNum(a.seoul) + '건' + dlt(a.seoul, prev && prev.seoul) + ' · 경기 ' + aptNum(a.gyeonggi) + '건' + dlt(a.gyeonggi, prev && prev.gyeonggi) + '</span>' +
+      '<span class="apa-line">인천 ' + aptNum(a.incheon) + '건' + dlt(a.incheon, prev && prev.incheon) +
+      (a.updatedAt ? ' · AUCT ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준' : '') + '</span>';
     $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
   }
 
