@@ -360,8 +360,8 @@
     const a = aptAuction || {};
     const total = a.total != null ? Number(a.total) : (Number(a.seoul||0) + Number(a.gyeonggi||0) + Number(a.incheon||0));
     $('#apaTotal').textContent = aptNum(total) + '건';
-    $('#apaSido').innerHTML = '';
-    $('#apaSido').style.display = 'none';
+    $('#apaSido').style.display = '';
+    $('#apaSido').innerHTML = a.updatedAt ? ('AUCT · ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준') : 'AUCT 기준';
     $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
   }
 
