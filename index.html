@@ -42,14 +42,18 @@
   .apa-s{font-size:11px;font-weight:700;color:#8C8371;letter-spacing:-0.2px;font-variant-numeric:tabular-nums;word-break:keep-all}
   .apa-go{flex:none;font-size:10.5px;font-weight:900;color:#8A6A22;white-space:nowrap;align-self:flex-start;margin-top:2px}
 
-  .auc-tools{display:grid;grid-template-columns:1fr 1.3fr;gap:7px;margin:10px 0 2px}
+  .auc-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 2px}
   .auc-tool{
     height:46px;border-radius:13px;border:1px solid #E1D4B6;background:#FFFDF8;
     color:#8A6A22;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;
     letter-spacing:-0.3px;-webkit-tap-highlight-color:transparent;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .1s ease;
   }
+  .auc-tool:hover{background:#F5EAD0;border-color:#D2BD8E;color:#5E4511}
+  .auc-tool:active{background:#1B365D;border-color:#16304F;color:#FFF8E6;transform:scale(.985)}
   .auc-tool.main{background:#1B365D;border-color:#16304F;color:#FFF8E6}
-  .auc-tool:active{transform:scale(.985)}
+  .auc-tool.main:hover{background:#244778;border-color:#1B365D;color:#FFF8E6}
+  .auc-tool.main:active{background:#122744;border-color:#0E1E36;color:#FFF8E6;transform:scale(.985)}
 
   .apt-chart{
     margin:10px 0 2px;background:#FAF7EE;border:1px solid #EFE4CC;border-radius:18px;
@@ -201,8 +205,8 @@
   </a>
 
   <div class="auc-tools">
-    <button class="auc-tool" id="apcTable" type="button">📊 월간 변동</button>
-    <button class="auc-tool main" id="apcDaily" type="button">📈 일간변동</button>
+    <button class="auc-tool" id="apcTable" type="button">📊 월간변동</button>
+    <button class="auc-tool" id="apcDaily" type="button">📈 일간변동</button>
   </div>
 
   <section class="apt-chart" id="aptChartCard" aria-label="수도권 아파트 경매 진행건수와 금리 추이">
