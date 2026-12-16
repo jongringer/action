@@ -360,14 +360,8 @@
     const a = aptAuction || {};
     const total = a.total != null ? Number(a.total) : (Number(a.seoul||0) + Number(a.gyeonggi||0) + Number(a.incheon||0));
     $('#apaTotal').textContent = aptNum(total) + '건';
-    const smp = (a.dailySamples || []).filter(x => x && x.date !== a.updatedAt);
-    const prev = smp.length ? smp[smp.length - 1] : null;
-    const dlt = (cur, old) => { if (!prev || cur == null || old == null) return ''; const d = cur - old;
-      return d > 0 ? ' (<span style="color:#D32F2F">▲' + aptNum(d) + '</span>)' : d < 0 ? ' (<span style="color:#1565C0">▼' + aptNum(-d) + '</span>)' : ' (0)'; };
-    $('#apaSido').innerHTML =
-      '<span class="apa-line">서울 ' + aptNum(a.seoul) + '건' + dlt(a.seoul, prev && prev.seoul) + ' · 경기 ' + aptNum(a.gyeonggi) + '건' + dlt(a.gyeonggi, prev && prev.gyeonggi) + '</span>' +
-      '<span class="apa-line">인천 ' + aptNum(a.incheon) + '건' + dlt(a.incheon, prev && prev.incheon) +
-      (a.updatedAt ? ' · AUCT ' + String(a.updatedAt).slice(5).replace('-', '.') + ' 기준' : '') + '</span>';
+    $('#apaSido').innerHTML = '';
+    $('#apaSido').style.display = 'none';
     $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
   }
 
