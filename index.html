@@ -42,6 +42,35 @@
   .apa-s{font-size:11px;font-weight:700;color:#8C8371;letter-spacing:-0.2px;font-variant-numeric:tabular-nums;word-break:keep-all}
   .apa-go{flex:none;font-size:10.5px;font-weight:900;color:#8A6A22;white-space:nowrap;align-self:flex-start;margin-top:2px}
 
+  .apa-daily-strip{
+    margin:7px 0 2px;border-radius:12px;overflow:hidden;border:1px solid #E5D7B6;
+    background:#FFF6D6;box-shadow:0 4px 12px rgba(183,167,135,.12);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .apa-ds-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+  .apa-ds-th{
+    background:#13315C;color:#FFFDF8;font-size:11px;font-weight:800;
+    text-align:center;padding:5px 2px;line-height:1.15;border-right:1px solid rgba(255,255,255,.12);
+  }
+  .apa-ds-th:last-child{border-right:0}
+  .apa-ds-td{
+    padding:6px 2px 6px;text-align:center;line-height:1.15;
+    border-right:1px solid #EDE0BC;display:flex;flex-direction:column;align-items:center;gap:3px;
+  }
+  .apa-ds-td:last-child{border-right:0;background:#FBF0C4}
+  .apa-ds-td b{
+    font-size:14.5px;font-weight:900;color:#1D1D1B;letter-spacing:-0.4px;
+    font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .apa-ds-td .dd{
+    display:inline-block;padding:1.5px 6px;border-radius:999px;
+    font-size:10.5px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;
+  }
+  .apa-ds-td .dd.up{background:#FDEAEA;color:#C62828}
+  .apa-ds-td .dd.dn{background:#EAF2FC;color:#1565C0}
+  .apa-ds-td .dd.eq{background:#EFECE4;color:#6E685C}
+  .apa-ds-td .dd.na{background:transparent;color:#9A917F}
+
   .auc-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 2px}
   .auc-tool{
     height:46px;border-radius:13px;border:1px solid #E1D4B6;background:#FFFDF8;
@@ -203,6 +232,8 @@
     </span>
     <span class="apa-go" id="apaAsOf">AUCT ›</span>
   </a>
+
+  <div class="apa-daily-strip" id="apaDailyStrip" role="button" tabindex="0" aria-label="수도권 일간변동 요약 · 눌러서 전체 표 보기" hidden></div>
 
   <div class="auc-tools">
     <button class="auc-tool" id="apcTable" type="button">📊 월간변동</button>
@@ -368,6 +399,36 @@
     }
     $('#apaSido').innerHTML = koDate ? `<span style="font-size:13px;font-weight:700;color:#5A5343">${esc(koDate)}</span>` : 'AUCT 기준';
     $('#apaAsOf').textContent = a.updatedAt ? (String(a.updatedAt).slice(5).replace('-', '.') + ' AUCT ›') : 'AUCT ›';
+    const strip = $('#apaDailyStrip');
+    if (strip) {
+      const ds = (a.dailySamples || []).slice().filter(x => x && x.date);
+      ds.sort((p, q) => String(p.date) < String(q.date) ? -1 : (String(p.date) > String(q.date) ? 1 : 0));
+      const curD = ds.length ? ds[ds.length - 1] : null;
+      const prevD = ds.length >= 2 ? ds[ds.length - 2] : null;
+      const sVal = curD && curD.seoul != null ? +curD.seoul : (a.seoul != null ? +a.seoul : null);
+      const gVal = curD && curD.gyeonggi != null ? +curD.gyeonggi : (a.gyeonggi != null ? +a.gyeonggi : null);
+      const iVal = curD && curD.incheon != null ? +curD.incheon : (a.incheon != null ? +a.incheon : null);
+      const tVal = curD && curD.total != null ? +curD.total : total;
+      if (sVal != null || gVal != null || iVal != null) {
+        const dsCell = (val, prevVal) => {
+          const vStr = val != null ? aptNum(val) : '—';
+          const d = (val != null && prevVal != null) ? (val - prevVal) : null;
+          const cls = d == null ? 'na' : (d > 0 ? 'up' : (d < 0 ? 'dn' : 'eq'));
+          const dStr = d == null ? '—' : (d > 0 ? '▲' + aptNum(d) : (d < 0 ? '▼' + aptNum(Math.abs(d)) : '0'));
+          return `<div class="apa-ds-td"><b>${vStr}</b><span class="dd ${cls}">${dStr}</span></div>`;
+        };
+        strip.innerHTML = `<div class="apa-ds-grid">
+          <div class="apa-ds-th">서울</div><div class="apa-ds-th">경기</div><div class="apa-ds-th">인천</div><div class="apa-ds-th">합계</div>
+          ${dsCell(sVal, prevD && prevD.seoul != null ? +prevD.seoul : null)}
+          ${dsCell(gVal, prevD && prevD.gyeonggi != null ? +prevD.gyeonggi : null)}
+          ${dsCell(iVal, prevD && prevD.incheon != null ? +prevD.incheon : null)}
+          ${dsCell(tVal, prevD && prevD.total != null ? +prevD.total : null)}
+        </div>`;
+        strip.hidden = false;
+      } else {
+        strip.hidden = true;
+      }
+    }
   }
 
   function apcKpis(a, pts, avgAll) {
@@ -672,6 +733,7 @@
   $('#apcClose').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
   $('#apcMask').addEventListener('click', () => $('#apcTbl').classList.remove('open'));
   $('#apcDaily').addEventListener('click', () => { renderDailyModal(); $('#apcDailySheet').classList.add('open'); });
+  $('#apaDailyStrip').addEventListener('click', () => { renderDailyModal(); $('#apcDailySheet').classList.add('open'); });
   $('#apcDailyClose').addEventListener('click', () => $('#apcDailySheet').classList.remove('open'));
   $('#apcDailyMask').addEventListener('click', () => $('#apcDailySheet').classList.remove('open'));
   $('#apcDl').addEventListener('click', downloadHiRes);
